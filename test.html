@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم ورود و چت</title>
+    <link rel="icon" href="1.png">
+    <style>
+        /* --- استایل‌های عمومی --- */
+        body {
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+                    font-family: 'B Nazanin' , sans-serif;
+        }
+
+        /* --- استایل صفحه ورود --- */
+        .login-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+                    font-family: 'B Nazanin' , sans-serif;
+        }
+        .login-container h2 { margin-bottom: 20px; color: #333; }
+        .login-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; /* برای اینکه پدینگ باعث بیرون زدگی نشود */
+            font-size: 16px;
+            text-align: center;
+                    font-family: 'B Nazanin' , sans-serif;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            margin-top: 10px;
+                    font-family: 'B Nazanin' , sans-serif;
+        }
+        .login-btn:hover { background-color: #218838; }
+        #loginError { color: red; font-size: 14px; margin-top: 10px; display: none; }
+
+        /* --- استایل صفحه چت (در ابتدا مخفی) --- */
+        #chatPage {
+            display: none; /* بسیار مهم: مخفی کردن در ابتدا */
+            flex-direction: column;
+            align-items: center;
+
+        }
+        .chat-container {
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            width: 150%;
+            max-width: 700px;
+            text-align: center;
+                    font-family: 'B Nazanin' , sans-serif;
+        }
+        h1 { color: #333; margin-bottom: 20px;       }
+        .input-area { display: flex; justify-content: center; align-items: center; margin-bottom: 20px;}
+        #userInput {
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px 0 0 5px;
+            flex-grow: 1;
+            font-size: 16px;
+            outline: none;
+            width: 300px;
+                    font-family: 'B Nazanin' , sans-serif;
+        }
+        #userInput:focus { border-color: #007bff; }
+        button.send-btn {
+            padding: 20px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px 5px 5px 8px;
+            margin-right: 6px;
+            cursor: pointer;
+            font-size: 16px;
+
+        }
+        #responseOutput {
+            font-size: 18px;
+            color: #555;
+            min-height: 50px;
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 18px;
+            border: 1px dotted #898e94;
+            line-height: 1.6;
+            width: 300px;
+                    font-family: 'B Nazanin' , sans-serif;
+        }
+        .typing { font-style: italic; color: #888; font-size: 14px; }
+
+        /* --- Mobile Responsive Styles --- */
+@media screen and (max-width: 600px) {
+    body {
+        padding: 10px; /* ایجاد فاصله از لبه‌های گوشی */
+        align-items: flex-start; /* در موبایل بهتر است از بالا شروع شود */
+        padding-top: 20px;
+                    font-family: 'B Nazanin' , sans-serif;
+    }
+
+    .login-container, .chat-container {
+        width: 95%; /* تمام عرض صفحه را بگیرد */
+        padding: 20px; /* کاهش پدینگ برای فضای بیشتر */
+        box-sizing: border-box;
+    }
+
+    h1, h2 {
+        font-size: 22px;
+                    font-family: 'B Nazanin' , sans-serif;/* کوچک‌تر کردن فونت تیترها */
+    }
+
+    .login-input, #userInput {
+        font-size: 16px; /* جلوگیری از زوم خودکار در iPhone هنگام کلیک روی اینپوت */
+        padding: 10px;
+                    font-family: 'B Nazanin' , sans-serif;
+                width: 300px;
+    }
+
+    button, .login-btn, button.send-btn {
+        padding: 12px; /* بزرگتر کردن دکمه برای لمس راحت‌تر با انگشت */
+        font-size: 16px;
+                    font-family: 'B Nazanin' , sans-serif;
+    }
+
+    #responseOutput {
+        font-size: 16px; /* کمی کوچک‌تر کردن متن پاسخ برای نمایش بهتر */
+        padding: 10px;
+                    font-family: 'B Nazanin' , sans-serif;
+                    font-weight: 800  ;
+    }
+            #userInput {
+                width: 230px;
+        }
+}
+/* استایل کانتینر کلی برای اینکه همه چیز زیر هم باشد */
+.main-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding-top: 20px;
+}
+
+/* استایل نگهدارنده عکس */
+.top-image-container {
+    margin-bottom: 8px; /* فاصله عکس از کادر چت */
+    text-align: center;
+}
+
+/* استایل خودِ عکس */
+.top-image {
+    width: 130px;      /* عرض دلخواه شما */
+    height: 130px;     /* ارتفاع دلخواه شما */
+    object-fit: contain; /* جلوگیری از کشیده شدن عکس */
+    border-radius: 50%;  /* اگر می‌خواهید عکس دایره‌ای باشد (اختیاری) */
+}
+
+    </style>
+</head>
+<body>
+<div class="main-wrapper">
+    <!-- بخش عکس در بالای صفحه -->
+    <div class="top-image-container">
+        <img src="1.png" alt="Logo" class="top-image">
+    </div>
+        
+    <!-- بخش اول: صفحه ورود -->
+    <div id="loginPage" class="login-container">
+
+        <h2>ورود</h2>
+        <input type="text" id="userName" class="login-input" placeholder="نام خود را وارد کنید">
+        <input type="password" id="accessCode" class="login-input" placeholder="کد دسترسی">
+        <button class="login-btn" onclick="checkLogin()">ورود</button>
+        <p id="loginError">کد دسترسی اشتباه است!</p>
+    </div>
+
+    <!-- بخش دوم: صفحه چت (در ابتدا مخفی است) -->
+    <div id="chatPage" class="chat-container">
+        <h1 id="welcomeText">PRIVET</h1>
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="بنویسید">
+            <button class="send-btn" onclick="processInput()">ارسال</button>
+        </div>
+        <p id="responseOutput">پیام</p>
+    </div>
+
+    <script>
+        // --- تنظیمات ورود ---
+        const CORRECT_CODE = "1030"; // کد دسترسی مورد نظر شما
+        const CORRECT_NAME = "002";
+        let currentUser = "";
+
+        function checkLogin() {
+            const name = document.getElementById("userName").value.trim();
+            const code = document.getElementById("accessCode").value.trim();
+            const errorMsg = document.getElementById("loginError");
+
+            if (name === CORRECT_NAME && code === CORRECT_CODE) {
+                // اگر درست بود:
+                currentUser = name;
+                document.getElementById("welcomeText").innerText = name;
+                
+                // مخفی کردن صفحه ورود و نمایش صفحه چت
+                document.getElementById("loginPage").style.display = "none";
+                document.getElementById("chatPage").style.display = "flex";
+                document.body.style.alignItems = "center"; // تنظیم هم‌ترازی برای چت
+            } else {
+                // اگر غلط بود:
+                errorMsg.style.display = "block";
+            }
+        }
+
+        // --- منطق چت (همان کد خودتان با اصلاحات) ---
+        const predefinedResponses = {
+"از پرونده چه خبر": "پرونده ساخته شده، دنبال مدارک بیشتری هستم.",
+            "چیز جدیدی پیدا کردی": "آره ، عکس و صدا هایی پیدا کردم",
+            "سلام 001": "سلام 002 ، خوبی؟",
+            "حالت چطوره؟": "من یک برنامه کامپیوتری هستم و حالت خاصی ندارم، اما آماده کمک به شما هستم!",
+            "ممنون تو خوبی؟": "منم خوبم",
+            "فعلا": "تو نگران نباش حلش میکنم فعلا",
+            "خوبه":"ممنون ، تو چی کارا کردی؟",
+            "من هم اطلاعات شخصیش رو پیدا کردم":"عالیه ، B1داره زنگ میزنه ، من برم",
+            "باشه برو":"خدافظ",
+            "حله خدافظ":"تمام ، خدافظ"
+        };
+
+        function processInput() {
+            const userInputField = document.getElementById("userInput");
+            const responseField = document.getElementById("responseOutput");
+            const userText = userInputField.value.trim();
+
+            if (userText === "") return;
+
+            responseField.innerHTML = '<span class="typing">در حال تایپ...</span>';
+            userInputField.value = "";
+
+            let finalResponse = "";
+            if (predefinedResponses.hasOwnProperty(userText)) {
+                finalResponse = predefinedResponses[userText];
+            } else {
+                finalResponse = "N01";
+            }
+
+            const wordCount = finalResponse.split(/\s+/).length;
+            const delayTime = wordCount * 300; 
+
+            setTimeout(() => {
+                responseField.innerText = finalResponse;
+            }, delayTime);
+        }
+
+        // قابلیت ارسال با کلید Enter
+        document.getElementById("userInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") processInput();
+        });
+
+        // قابلیت ارسال با کلید Enter در صفحه ورود
+        document.getElementById("accessCode").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") checkLogin();
+        });
+    </script>
+
+</body>
+</html>
